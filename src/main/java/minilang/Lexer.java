@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+// Converts raw source text into a list of tokens.
 public final class Lexer {
 
     private static final Map<String, TokenType> KEYWORDS = Map.of(
@@ -38,6 +39,7 @@ public final class Lexer {
             final char current = source.charAt(pos);
 
             if (isNewline(current)) {
+                // Newlines are emitted as tokens. They act as statement terminators
                 tokens.add(consumeNewline());
             } else if (isComma(current)) {
                 tokens.add(new Token(TokenType.COMMA, ",", line));
@@ -112,11 +114,9 @@ public final class Lexer {
                         && Character.isDigit(source.charAt(pos + 1));
 
         if (hasFractionalPart) {
-            pos++;
-
-            while (pos < source.length() && Character.isDigit(source.charAt(pos))) {
+            do {
                 pos++;
-            }
+            } while (pos < source.length() && Character.isDigit(source.charAt(pos)));
         }
 
         return new Token(TokenType.NUMBER, source.substring(start, pos), line);
@@ -140,6 +140,7 @@ public final class Lexer {
     }
 
     private Token readOperatorOrDelimiter() {
+        // Try two-character operators first (e.g. == != <= >=) before falling back to single-char
         final boolean hasNextChar = pos + 1 < source.length();
 
         if (hasNextChar) {

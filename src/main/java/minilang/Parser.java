@@ -3,6 +3,8 @@ package minilang;
 import java.util.ArrayList;
 import java.util.List;
 
+// Turns a list of tokens into an Abstract Syntax Tree.
+// Uses recursive descent: one method per grammar rule, calling each other recursively.
 public final class Parser {
 
     private final List<Token> tokens;
@@ -55,6 +57,8 @@ public final class Parser {
         return new Node.Stmt.Block(stmts);
     }
 
+    // Parses the body of a while loop: one statement, then any comma-separated continuations.
+    // Only while uses this, if/else branches always get exactly one statement.
     private Node.Stmt parseStmtSequence() {
         final Node.Stmt first = parseStmt();
         final boolean hasMoreStmts = check(TokenType.COMMA);
@@ -95,8 +99,13 @@ public final class Parser {
         final Node.Expr cond = parseExpr();
 
         consume(TokenType.THEN);
+
+        // Skip newlines so the then-body can be on the next line:
         skipNewlines();
+
         final Node.Stmt thenBranch = parseStmt();
+
+        // Skip newlines so else can be on the next line after the then-body:
         skipNewlines();
 
         final boolean hasElse = check(TokenType.ELSE);
@@ -104,7 +113,10 @@ public final class Parser {
 
         if (hasElse) {
             consume(TokenType.ELSE);
+
+            // Same
             skipNewlines();
+
             elseBranch = parseStmt();
         }
 
@@ -160,6 +172,8 @@ public final class Parser {
         return params;
     }
 
+    // Collects statements separated by commas or newlines until } or EOF.
+    // Used inside { } blocks where the closing brace is the explicit end marker.
     private List<Node.Stmt> parseStmtList() {
         final List<Node.Stmt> stmts = new ArrayList<>();
         skipTerminators();
@@ -283,6 +297,8 @@ public final class Parser {
             return new Node.Expr.BoolLit(false);
         } else if (tok.type() == TokenType.IDENTIFIER) {
             advance();
+
+            // If an identifier is immediately followed by (, it is a function call
             final boolean isFunctionCall = check(TokenType.LPAREN);
 
             if (isFunctionCall) {

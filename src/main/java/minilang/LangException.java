@@ -1,7 +1,7 @@
 package minilang;
 
-public class LangException extends RuntimeException {
-    public LangException(String message) {
+public final class LangException extends RuntimeException {
+    public LangException(final String message) {
         super(message);
     }
 }
